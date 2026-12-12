@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Форма 7-Б — Уведомление о переносе</title>
+<style>
+  :root{
+    --bg:#111214;
+    --paper:#F4F1EA;
+    --ink:#1A1A1A;
+    --muted:#7A776F;
+    --stamp:#D93A31;
+    --accent:#B6FF3B;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+
+  body{
+    margin:0;
+    padding:clamp(14px,4vw,44px);
+    background-color:var(--bg);
+    background-image:radial-gradient(1100px 560px at 50% -15%, #1e2126 0%, #111214 62%);
+    color:var(--ink);
+    font-family:var(--sans);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+  }
+
+  /* ---------- КАРТОЧКА-БЛАНК ---------- */
+  .card{
+    position:relative;
+    width:min(640px,100%);
+    background:var(--paper);
+    border-radius:6px;
+    padding:clamp(20px,4.2vw,34px);
+    display:flex;
+    flex-direction:column;
+    gap:clamp(14px,2.6vw,20px);
+    box-shadow:
+      0 34px 70px -24px rgba(0,0,0,.85),
+      0 0 0 1px rgba(0,0,0,.45),
+      inset 0 0 0 1px rgba(255,255,255,.55);
+  }
+
+  /* бумажная текстура */
+  .card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    mix-blend-mode:multiply;
+    opacity:.07;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  .card.shake{animation:cardShake .32s ease}
+
+  @keyframes cardShake{
+    0%{transform:translateY(0) rotate(0)}
+    30%{transform:translateY(-3px) rotate(-.3deg)}
+    60%{transform:translateY(1px) rotate(.25deg)}
+    100%{transform:translateY(0) rotate(0)}
+  }
+
+  /* ---------- ШАПКА ---------- */
+  .card__top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:clamp(.56rem,1.7vw,.68rem);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .accent{
+    height:4px;
+    width:100%;
+    border-radius:99px;
+    background:var(--accent);
+    transition:background-color .3s ease;
+  }
+
+  /* ---------- ТЕКСТ ОТМАЗКИ ---------- */
+  .excuse{
+    margin:0;
+    font-size:clamp(1.32rem,4.6vw,2.05rem);
+    font-weight:900;
+    line-height:1.15;
+    letter-spacing:-.02em;
+    min-height:3.4em;
+    display:flex;
+    align-items:center;
+    text-wrap:balance;
+  }
+
+  .excuse.is-placeholder{
+    color:var(--muted);
+    font-weight:700;
+    font-size:clamp(1.05rem,3.2vw,1.35rem);
+    letter-spacing:-.01em;
+  }
+
+  /* ---------- КАТЕГОРИИ ---------- */
+  .cats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .cat{
+    font-family:var(--mono);
+    font-size:clamp(.6rem,1.8vw,.7rem);
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    padding:9px 14px;
+    border-radius:3px;
+    border:1.5px dashed rgba(26,26,26,.35);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease;
+  }
+  .cat:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .cat.is-active{
+    background:var(--accent);
+    border-style:solid;
+    border-color:var(--ink);
+    box-shadow:0 2px 0 rgba(26,26,26,.9);
+    transform:translateY(-1px);
+  }
+
+  /* ---------- ГЛАВНАЯ КНОПКА ---------- */
+  .gen{
+    width:100%;
+    font-family:var(--sans);
+    font-weight:900;
+    font-size:clamp(.8rem,2.4vw,1rem);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:clamp(14px,3vw,18px) 20px;
+    border:none;
+    border-radius:4px;
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+    box-shadow:0 4px 0 #000;
+    transition:background-color .18s ease,transform .1s ease,box-shadow .12s ease;
+  }
+  .gen:hover{background:#000}
+  .gen:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+
+  /* ---------- НИЖНЯЯ СТРОКА ---------- */
+  .card__bottom{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+  }
+
+  .copy{
+    font-family:var(--mono);
+    font-size:clamp(.58rem,1.8vw,.68rem);
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    padding:8px 13px;
+    border-radius:3px;
+    border:1.5px solid rgba(26,26,26,.35);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .copy:hover{border-color:var(--ink);background:rgba(26,26,26,.06)}
+  .copy.done{background:#1F9D55;border-color:#1F9D55;color:#fff}
+
+  .counter{
+    font-family:var(--mono);
+    font-size:clamp(.56rem,1.7vw,.66rem);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .counter b{color:var(--ink);font-size:1.15em}
+  .counter b.pop{animation:pop .35s ease}
+  @keyframes pop{
+    0%{transform:scale(1)}
+    45%{transform:scale(1.45)}
+    100%{transform:scale(1)}
+  }
+
+  /* ---------- ПОДВАЛ ---------- */
+  .foot{
+    font-family:var(--mono);
+    font-size:clamp(.54rem,1.6vw,.62rem);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    border-top:1px dashed rgba(26,26,26,.25);
+    padding-top:10px;
+  }
+
+  /* ---------- ШТАМП ---------- */
+  .stamp{
+    position:absolute;
+    right:clamp(10px,3vw,22px);
+    bottom:clamp(10px,3vw,20px);
+    padding:5px 11px;
+    border:2.5px solid var(--stamp);
+    border-radius:4px;
+    box-shadow:inset 0 0 0 1px var(--stamp);
+    color:var(--stamp);
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(.58rem,2vw,.82rem);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    transform:rotate(-8deg) scale(1);
+    opacity:0;
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+
+  .stamp.show{
+    animation:stampIn .5s cubic-bezier(.2,1.5,.4,1) forwards;
+  }
+
+  @keyframes stampIn{
+    0%{opacity:0;transform:rotate(-8deg) scale(2.1)}
+    55%{opacity:1;transform:rotate(-8deg) scale(.93)}
+    78%{opacity:1;transform:rotate(-8deg) scale(1.05)}
+    100%{opacity:1;transform:rotate(-8deg) scale(1)}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+    .stamp.show{opacity:1}
+  }
+</style>
+</head>
+<body>
+
+  <main class="card" id="card">
+    <div class="card__top">
+      <span>Форма 7-Б</span>
+      <span>Уведомление о переносе</span>
+    </div>
+
+    <div class="accent" id="accent"></div>
+
+    <p class="excuse is-placeholder" id="excuse">
+      Здесь появится ваша отмазка. Нажмите кнопку — встреча перенесётся сама собой.
+    </p>
+
+    <div class="cats" id="cats">
+      <button class="cat is-active" data-cat="work">Работа</button>
+      <button class="cat" data-cat="study">Учёба</button>
+      <button class="cat" data-cat="friends">Друзья</button>
+    </div>
+
+    <button class="gen" id="gen">Сгенерировать отмазку</button>
+
+    <div class="card__bottom">
+      <button class="copy" id="copy">Скопировать</button>
+      <span class="counter">Перенесено встреч: <b id="count">0</b></span>
+    </div>
+
+    <div class="foot">Настоящие причины не указываются.</div>
+
+    <div class="stamp" id="stamp">Перенесено</div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var EXCUSES = {
+    work: [
+      'Созвон наложился на созвон, где обсуждали, что слишком много созвонов.',
+      'Ушёл в глубокую работу. Глубина оказалась сном.',
+      'Внезапно открылся Excel и закрылся только что.',
+      'Руководитель срочно позвал на встречу, где мы решали, что встречи не нужны.',
+      'Календарь сам перенёс всё на вчера. Я не виноват.',
+      'Пишу этот перенос с другой встречи, где обсуждаем этот перенос.',
+      'Ноутбук решил, что ему нужен отдых. Я поддержал.',
+      'Ушёл за кофе и вернулся другим человеком, который не может.',
+      'Срочно чиню то, что сломалось на встрече, которую мы перенесли.',
+      'У меня пересечение с личным дедлайном по переносу дедлайнов.',
+      'Микрофон работает, желание — нет.',
+      'Встреча отменена по причине моей несовместимости с утром.',
+      'Согласовано с руководством. Руководство не в курсе.',
+      'Сгорел на работе. Внутри. Тихо.',
+      'Провожу ретроспективу: почему мы вообще не встречаемся.'
+    ],
+    study: [
+      'Дедлайн внезапно стал дедлайном.',
+      'Конспект есть, понимания — нет. Иду добывать второе.',
+      'Преподаватель перенёс пару, теперь у меня сдвиг реальности.',
+      'Учусь. В основном жизни.',
+      'Забыл, что сегодня существует.',
+      'Сдаю лабораторную по переносу лабораторных.',
+      'По расписанию у меня пара, которой нет в расписании.',
+      'Библиотека закрылась ровно тогда, когда я решил начать.',
+      'Мозг ушёл на пересдачу.',
+      'Готовлюсь к экзамену, который, возможно, уже был.',
+      'Сломался принтер, но это не связано — я просто не приду.',
+      'Учебник открылся на странице, где написано «отдохни».',
+      'У меня пересдача по управлению временем. Опять завалил.',
+      'Курсовая пишется сама. Пока плохо, но я не мешаю.',
+      'Созвон с самим собой: надо ли мне идти.'
+    ],
+    friends: [
+      'Я уже выхожу, но мой организм вышел раньше и пошёл спать.',
+      'Планировал прийти, но план был на трёх человек, а я один.',
+      'У меня срочные дела: лежу.',
+      'Зарядка на 1%, как и мой социальный бак.',
+      'Не могу, у меня вечер тишины. Он раз в год и выпал на сегодня.',
+      'Кажется, я перепутал сегодня с никогда.',
+      'Мне очень надо домой, к своему дивану. Он скучает.',
+      'Съел что-то не то и теперь общаюсь только с потолком.',
+      'Уже в пути, но путь оказался замкнутым.',
+      'У меня лимит на людей на эту неделю. Потратил в среду.',
+      'Хотел прийти, но вспомнил, что я интроверт.',
+      'Сборы заняли четыре часа, я ещё не начал.',
+      'У меня внезапная встреча с подушкой, перенести нельзя.',
+      'Просто нет. Но с любовью.',
+      'Обещал прийти. Обещание было устным, значит не считается.'
+    ]
+  };
+
+  var ACCENTS = { work: '#B6FF3B', study: '#4D7CFE', friends: '#FF5CA8' };
+  var NAMES   = { work: 'Работа', study: 'Учёба', friends: 'Друзья' };
+
+  var card     = document.getElementById('card');
+  var excuseEl = document.getElementById('excuse');
+  var stampEl  = document.getElementById('stamp');
+  var countEl  = document.getElementById('count');
+  var genBtn   = document.getElementById('gen');
+  var copyBtn  = document.getElementById('copy');
+  var catBtns  = Array.prototype.slice.call(document.querySelectorAll('.cat'));
+
+  var state = { cat: 'work', count: 0, current: '', last: { work: -1, study: -1, friends: -1 } };
+  var copyTimer = null;
+
+  function pick(cat) {
+    var arr = EXCUSES[cat];
+    var i;
+    do { i = Math.floor(Math.random() * arr.length); }
+    while (arr.length > 1 && i === state.last[cat]);
+    state.last[cat] = i;
+    return arr[i];
+  }
+
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function setCategory(cat) {
+    state.cat = cat;
+    card.style.setProperty('--accent', ACCENTS[cat]);
+    catBtns.forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.cat === cat);
+    });
+  }
+
+  function generate() {
+    var text = pick(state.cat);
+
+    state.current = text;
+    excuseEl.classList.remove('is-placeholder');
+    excuseEl.textContent = text;
+
+    restart(card, 'shake');
+    restart(stampEl, 'show');
+
+    state.count += 1;
+    countEl.textContent = state.count;
+    restart(countEl, 'pop');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve();
+      } catch (e) { reject(e); }
+    });
+  }
+
+  genBtn.addEventListener('click', generate);
+
+  catBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setCategory(btn.dataset.cat);
+      generate();
+    });
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (!state.current) {
+      copyBtn.textContent = 'Сначала отмазка';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { copyBtn.textContent = 'Скопировать'; }, 1400);
+      return;
+    }
+
+    copyText(state.current).then(function () {
+      copyBtn.textContent = 'Скопировано';
+      copyBtn.classList.add('done');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        copyBtn.textContent = 'Скопировать';
+        copyBtn.classList.remove('done');
+      }, 1400);
+    }).catch(function () {
+      copyBtn.textContent = 'Не вышло :(';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { copyBtn.textContent = 'Скопировать'; }, 1400);
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && e.target === document.body) {
+      e.preventDefault();
+      generate();
+    }
+  });
+
+  setCategory('work');
+})();
+</script>
+</body>
+</html>
